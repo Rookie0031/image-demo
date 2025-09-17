@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ShopHub - 온라인 쇼핑몰 데모">
+    <title>🛍️ ShopHub - 온라인 쇼핑몰</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Landing Page -->
+    <div class="landing-page">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-background">
+                <div class="hero-overlay"></div>
+            </div>
+            
+            <div class="hero-content">
+                <div class="hero-text">
+                    <div class="event-badge">🎉 GRAND OPENING EVENT</div>
+                    <h1 class="hero-title">
+                        <span class="gradient-text">ShopHub</span>에서<br />
+                        특별한 쇼핑을 시작하세요
+                    </h1>
+                    <p class="hero-subtitle">
+                        프리미엄 상품들을 특별한 가격으로 만나보세요.<br />
+                        지금 가입하면 <strong>30% 할인 쿠폰</strong>을 드려요!
+                    </p>
+                    
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">10,000+</span>
+                            <span class="stat-label">만족한 고객</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">500+</span>
+                            <span class="stat-label">프리미엄 상품</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">24/7</span>
+                            <span class="stat-label">고객 지원</span>
+                        </div>
+                    </div>
+                    
+                    <div class="hero-actions">
+                        <button class="cta-button primary" onclick="goToShop()">
+                            🛍️ 쇼핑 시작하기
+                            <span class="button-shine"></span>
+                        </button>
+                        <button class="cta-button secondary">
+                            📱 앱 다운로드
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="hero-image">
+                    <div class="floating-card card-1">
+                        <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=150&h=150&fit=crop&auto=format&q=80" alt="헤드폰" />
+                        <div class="card-info">
+                            <span class="card-price">₩129,000</span>
+                            <span class="card-discount">-19%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="floating-card card-2">
+                        <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=150&h=150&fit=crop&auto=format&q=80" alt="스마트워치" />
+                        <div class="card-info">
+                            <span class="card-price">₩299,000</span>
+                            <span class="card-discount">-14%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="floating-card card-3">
+                        <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=150&h=150&fit=crop&auto=format&q=80" alt="백팩" />
+                        <div class="card-info">
+                            <span class="card-price">₩89,000</span>
+                            <span class="card-discount">-25%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features-section">
+            <div class="container">
+                <h2 class="section-title">왜 ShopHub를 선택해야 할까요?</h2>
+                
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🚚</div>
+                        <h3>무료 배송</h3>
+                        <p>5만원 이상 구매 시 전국 무료배송</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">🔒</div>
+                        <h3>안전한 결제</h3>
+                        <p>SSL 암호화로 안전한 결제 시스템</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">⚡</div>
+                        <h3>빠른 배송</h3>
+                        <p>주문 후 24시간 내 발송</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">💎</div>
+                        <h3>프리미엄 품질</h3>
+                        <p>엄선된 고품질 상품만 판매</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="cta-section">
+            <div class="container">
+                <div class="cta-content">
+                    <h2>지금 시작하고 특별 혜택을 받으세요!</h2>
+                    <p>첫 구매 시 30% 할인 + 무료배송 + 적립금 5,000원</p>
+                    <div class="countdown">
+                        <span class="countdown-item">
+                            <span class="countdown-number" id="hours">23</span>
+                            <span class="countdown-label">시간</span>
+                        </span>
+                        <span class="countdown-item">
+                            <span class="countdown-number" id="minutes">45</span>
+                            <span class="countdown-label">분</span>
+                        </span>
+                        <span class="countdown-item">
+                            <span class="countdown-number" id="seconds">12</span>
+                            <span class="countdown-label">초</span>
+                        </span>
+                    </div>
+                    <button class="cta-button-large" onclick="goToShop()">
+                        🎯 지금 쇼핑하러 가기
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
