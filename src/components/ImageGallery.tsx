@@ -26,7 +26,20 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ images }) => {
               loading="lazy"
               onError={(e) => {
                 const target = e.target as HTMLImageElement;
+                console.error('이미지 로딩 실패:', {
+                  originalSrc: target.src,
+                  imageId: image.id,
+                  imageTitle: image.title
+                });
                 target.src = 'https://picsum.photos/300/200?grayscale&blur=1';
+              }}
+              onLoad={(e) => {
+                const target = e.target as HTMLImageElement;
+                console.log('이미지 로딩 성공:', {
+                  src: target.src,
+                  imageId: image.id,
+                  imageTitle: image.title
+                });
               }}
             />
             {image.originalPrice && image.price && image.originalPrice > image.price && (
@@ -39,7 +52,9 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ images }) => {
           
           <div className="product-info">
             {image.category && (
-              <span className="product-category">{image.category}</span>
+              <span className={`product-category ${image.category === '업로드 상품' ? 'uploaded-category' : ''}`}>
+                {image.category}
+              </span>
             )}
             <h3 className="product-title">{image.title}</h3>
             

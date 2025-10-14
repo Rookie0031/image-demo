@@ -1,5 +1,7 @@
 import axios from 'axios';
 import { ImageData } from '../types';
+import { S3Client, ListObjectsV2Command, GetObjectCommand } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 // 고화질 사람 이미지 데이터 가져오기
 export const fetchPublicImages = async (): Promise<ImageData[]> => {
@@ -50,5 +52,150 @@ export const fetchPublicImages = async (): Promise<ImageData[]> => {
       title: `${person.name} - ${person.profession}`,
       thumbnailUrl: `https://randomuser.me/api/portraits/${person.gender}/${person.id}.jpg`
     }));
+  }
+};
+
+// S3 클라이언트 설정 (s3Service.ts와 동일한 설정)
+const s3Client = new S3Client({
+  region: process.env.REACT_APP_AWS_REGION || 'ap-northeast-2',
+  credentials: {
+    accessKeyId: process.env.REACT_APP_AWS_ACCESS_KEY_ID || '',
+    secretAccessKey: process.env.REACT_APP_AWS_SECRET_ACCESS_KEY || '',
+  },
+});
+
+const BUCKET_NAME = process.env.REACT_APP_S3_BUCKET_NAME || 'temp-image-uploader';
+
+// S3에서 업로드된 이미지들 가져오기
+export const fetchS3Images = async (): Promise<ImageData[]> => {
+  try {
+    console.log('S3에서 이미지 목록 가져오기 시작...');
+    console.log('버킷명:', BUCKET_NAME);
+    
+    const command = new ListObjectsV2Command({
+      Bucket: BUCKET_NAME,
+      Prefix: 'images/', // images/ 폴더 내의 파일들만 가져오기
+      MaxKeys: 50 // 최대 50개까지만
+    });
+
+    const response = await s3Client.send(command);
+    console.log('S3 응답:', response);
+
+    if (!response.Contents || response.Contents.length === 0) {
+      console.log('S3에 업로드된 이미지가 없습니다.');
+      return [];
+    }
+
+    const filteredItems = response.Contents.filter(item => {
+      // 폴더가 아닌 실제 파일만 필터링
+      const isFile = item.Key && 
+                     !item.Key.endsWith('/') && 
+                     /\.(jpg|jpeg|png|gif|webp)$/i.test(item.Key);
+      
+      console.log(`파일 필터링: ${item.Key} -> ${isFile ? '포함' : '제외'}`);
+      return isFile;
+    });
+
+    const s3Images = await Promise.all(
+      filteredItems.map(async (item, index) => {
+        const fileName = item.Key?.split('/').pop() || `image-${index}`;
+        
+        // Pre-signed URL 생성 (읽기용)
+        let imageUrl: string;
+        
+        try {
+          const getCommand = new GetObjectCommand({
+            Bucket: BUCKET_NAME,
+            Key: item.Key,
+          });
+          
+          // 1시간 유효한 읽기용 Pre-signed URL 생성
+          imageUrl = await getSignedUrl(s3Client, getCommand, { 
+            expiresIn: 3600 // 1시간
+          });
+          
+          console.log(`Pre-signed URL 생성 성공: ${item.Key}`);
+          
+        } catch (error) {
+          console.error(`Pre-signed URL 생성 실패 (${item.Key}):`, error);
+          // 실패 시 직접 URL 사용 (public access가 있다면 동작)
+          const region = process.env.REACT_APP_AWS_REGION || 'ap-northeast-2';
+          imageUrl = `https://${BUCKET_NAME}.s3.${region}.amazonaws.com/${item.Key}`;
+        }
+        
+        console.log(`S3 이미지 생성:`, {
+          key: item.Key,
+          fileName: fileName,
+          imageUrl: imageUrl.substring(0, 100) + '...', // URL 일부만 로그
+          size: item.Size,
+          lastModified: item.LastModified
+        });
+        
+        return {
+          id: `s3-${item.Key?.replace(/[^a-zA-Z0-9]/g, '-') || index}`,
+          url: imageUrl,
+          title: fileName.split('.')[0] || '업로드된 상품',
+          thumbnailUrl: imageUrl,
+          price: Math.floor(Math.random() * 200000) + 30000, // 랜덤 가격
+          originalPrice: undefined,
+          category: '업로드 상품'
+        };
+      })
+    );
+
+    console.log(`S3에서 ${s3Images.length}개의 이미지를 가져왔습니다.`);
+    return s3Images;
+    
+  } catch (error) {
+    console.error('S3 이미지 목록 가져오기 실패:', error);
+    
+    // 개발 모드에서 상세한 에러 정보 표시
+    if (process.env.NODE_ENV === 'development') {
+      console.error('에러 상세 정보:');
+      console.error('- 에러 타입:', typeof error);
+      console.error('- 에러 메시지:', error instanceof Error ? error.message : String(error));
+      
+      if (error instanceof Error && error.message.includes('credentials')) {
+        console.error('AWS 자격증명 문제일 수 있습니다. 환경변수를 확인해주세요.');
+      }
+    }
+    
+    // S3 접근 실패 시 빈 배열 반환 (앱이 중단되지 않도록)
+    return [];
+  }
+};
+
+// 모든 이미지 (기본 상품 + S3 업로드 이미지) 가져오기
+export const fetchAllImages = async (): Promise<ImageData[]> => {
+  try {
+    console.log('모든 이미지 데이터 로딩 시작...');
+    
+    // 병렬로 두 데이터 소스에서 이미지 가져오기
+    const [publicImages, s3Images] = await Promise.all([
+      fetchPublicImages(),
+      fetchS3Images()
+    ]);
+
+    console.log(`기본 상품 이미지: ${publicImages.length}개`);
+    console.log(`S3 업로드 이미지: ${s3Images.length}개`);
+    
+    // S3 이미지를 맨 앞에 배치 (최신 업로드된 것들이 먼저 보이도록)
+    const allImages = [...s3Images, ...publicImages];
+    
+    console.log(`총 ${allImages.length}개의 이미지 로딩 완료`);
+    return allImages;
+    
+  } catch (error) {
+    console.error('이미지 데이터 로딩 중 오류:', error);
+    
+    // 오류 발생 시 최소한 기본 이미지라도 표시
+    try {
+      const publicImages = await fetchPublicImages();
+      console.warn('S3 이미지 로딩 실패, 기본 이미지만 표시합니다.');
+      return publicImages;
+    } catch (fallbackError) {
+      console.error('기본 이미지 로딩도 실패:', fallbackError);
+      return [];
+    }
   }
 };
