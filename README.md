@@ -46,25 +46,7 @@ npm start
    - ❌ CORS 설정 불필요
 
 ### IAM 사용자 설정
-
-1. IAM 콘솔에서 새 사용자 생성
-2. 다음 정책 연결:
-
-```json
-{
-    "Version": "2012-10-17",
-    "Statement": [
-        {
-            "Effect": "Allow",
-            "Action": [
-                "s3:PutObject",
-                "s3:GetObject"
-            ],
-            "Resource": "arn:aws:s3:::your-bucket-name/*"
-        }
-    ]
-}
-```
+S3 Access 관련한 Policy 추가할 것!
 
 ## 프로젝트 구조
 ```
