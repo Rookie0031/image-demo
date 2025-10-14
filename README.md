@@ -61,3 +61,31 @@ src/
 └── index.tsx              # 진입점
 ```
 
+
+---
+
+### CORS 설정
+
+```
+[
+    {
+        "AllowedHeaders": [
+            "*"
+        ],
+        "AllowedMethods": [
+            "GET",
+            "PUT",
+            "POST",
+            "DELETE",
+            "HEAD"
+        ],
+        "AllowedOrigins": [
+            "http://localhost:3000",
+            "http://localhost:3001",
+            "http://localhost:3002",
+            "https://localhost:3000"
+        ],
+        "ExposeHeaders": []
+    }
+]
+```
